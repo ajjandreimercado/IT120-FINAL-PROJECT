@@ -1,0 +1,58 @@
+$ docker ps -a --filter name=inventory_web
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS          PORTS                                         NAMES
+174a1fec421c   inventory-app:latest   "gunicorn --bind 0.0…"   35 seconds ago   Up 28 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   inventory_web
+
+$ docker stop inventory_web
+inventory_web
+
+$ docker ps -a --filter name=inventory_web
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS                              PORTS     NAMES
+174a1fec421c   inventory-app:latest   "gunicorn --bind 0.0…"   36 seconds ago   Exited (0) Less than a second ago             inventory_web
+
+$ docker start inventory_web
+inventory_web
+
+$ docker ps --filter name=inventory_web
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS                  PORTS                                         NAMES
+174a1fec421c   inventory-app:latest   "gunicorn --bind 0.0…"   38 seconds ago   Up Less than a second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   inventory_web
+
+$ docker inspect --format Name={{.Name}} Image={{.Config.Image}} State={{.State.Status}} IP={{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}} Ports={{json .NetworkSettings.Ports}} inventory_web
+Name=/inventory_web Image=inventory-app:latest State=running IP=172.18.0.3 Ports={"8000/tcp":[{"HostIp":"0.0.0.0","HostPort":"8000"},{"HostIp":"::","HostPort":"8000"}]}
+
+$ docker inspect --format {{json .Mounts}} inventory_db
+[{"Type":"bind","Source":"/run/desktop/mnt/host/c/Users/AJ_JAN/Desktop/AJ/IT120 Final Project/db/init.sql","Destination":"/docker-entrypoint-initdb.d/init.sql","Mode":"ro","RW":false,"Propagation":"rprivate"},{"Type":"volume","Name":"it120finalproject_pgdata","Source":"/var/lib/docker/volumes/it120finalproject_pgdata/_data","Destination":"/var/lib/postgresql/data","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+
+$ docker logs --tail 8 inventory_web
+[2026-12-11 08:30:07 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-11 08:30:07 +0000] [8] [INFO] Worker exiting (pid: 8)
+[2026-12-11 08:30:08 +0000] [1] [INFO] Shutting down: Master
+[2026-12-11 08:30:10 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-12-11 08:30:10 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-11 08:30:10 +0000] [1] [INFO] Using worker: sync
+[2026-12-11 08:30:10 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-11 08:30:10 +0000] [8] [INFO] Booting worker with pid: 8
+
+$ docker compose logs --tail 5 db
+inventory_db  | 2026-12-11 08:29:33.629 UTC [29] LOG:  database system was shut down at 2026-12-11 08:29:30 UTC
+inventory_db  | 2026-12-11 08:29:33.638 UTC [1] LOG:  database system is ready to accept connections
+inventory_db  | 2026-12-11 08:29:54.251 UTC [69] ERROR:  duplicate key value violates unique constraint "products_sku_key"
+inventory_db  | 2026-12-11 08:29:54.251 UTC [69] DETAIL:  Key (sku)=(LAP-999) already exists.
+inventory_db  | 2026-12-11 08:29:54.251 UTC [69] STATEMENT:  INSERT INTO products (name, sku, category, price, quantity, reorder_level) VALUES ('X', 'LAP-999', '', 1, 1, 1) RETURNING id
+
+# Run the image standalone with docker run, then remove it
+$ docker run -d --name inventory_standalone -p 8001:8000 -e DB_HOST=db -e DB_PASSWORD=x inventory-app:latest
+1c48af96cd11a0fcdb8ca10371979a5eee835b4c3a9dd7633226ea527e2091dd
+
+$ docker ps --filter name=inventory_standalone
+CONTAINER ID   IMAGE                  COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+1c48af96cd11   inventory-app:latest   "gunicorn --bind 0.0…"   5 seconds ago   Up 4 seconds   0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp   inventory_standalone
+
+$ docker stop inventory_standalone
+inventory_standalone
+
+$ docker rm inventory_standalone
+inventory_standalone
+
+$ docker ps -a --filter name=inventory_standalone
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+

@@ -1,0 +1,22 @@
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     it120finalproject_pgdata
+
+$ docker volume inspect it120finalproject_pgdata
+[
+    {
+        "CreatedAt": "2026-12-11T08:28:53Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.config-hash": "c779df51e3bbfe5c6cf459b398114e921e1ee2ddc70a55c59ee6bd0c1e55dfd2",
+            "com.docker.compose.project": "it120finalproject",
+            "com.docker.compose.version": "5.7.0",
+            "com.docker.compose.volume": "pgdata"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/it120finalproject_pgdata/_data",
+        "Name": "it120finalproject_pgdata",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+

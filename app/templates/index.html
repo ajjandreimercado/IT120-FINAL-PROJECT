@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<section class="stats">
+  <div><span>Products</span><strong>{{ stats.count }}</strong></div>
+  <div><span>Units in stock</span><strong>{{ stats.units }}</strong></div>
+  <div class="{{ 'warn' if stats.low }}"><span>Low stock</span><strong>{{ stats.low }}</strong></div>
+  <div><span>Inventory value</span><strong>₱{{ "{:,.2f}".format(stats.value) }}</strong></div>
+</section>
+
+<form class="search" method="get">
+  <label for="q" class="sr-only">Search</label>
+  <input id="q" name="q" value="{{ search }}" placeholder="Search name, SKU or category">
+  <button>Search</button>
+  {% if search %}<a href="{{ url_for('inventory.index') }}">Clear</a>{% endif %}
+</form>
+
+<table>
+  <thead>
+    <tr><th>SKU</th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Qty</th><th>Status</th><th>Stock in / out</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for p in products %}
+    {% set low = p.quantity <= p.reorder_level %}
+    <tr>
+      <td class="mono">{{ p.sku }}</td>
+      <td>{{ p.name }}</td>
+      <td>{{ p.category }}</td>
+      <td class="num">₱{{ "{:,.2f}".format(p.price) }}</td>
+      <td class="num">{{ p.quantity }}</td>
+      <td><span class="badge {{ 'low' if low else 'ok' }}">{{ 'Low (≤ %d)'|format(p.reorder_level) if low else 'OK' }}</span></td>
+      <td>
+        <form class="stock" method="post" action="{{ url_for('inventory.stock', pid=p.id) }}">
+          <select name="type" aria-label="Direction"><option value="in">In</option><option value="out">Out</option></select>
+          <input name="qty" type="number" min="1" value="1" aria-label="Quantity">
+          <input name="note" placeholder="Note" aria-label="Note">
+          <button>Apply</button>
+        </form>
+      </td>
+      <td><div class="actions">
+        <a href="{{ url_for('inventory.edit', pid=p.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('inventory.delete', pid=p.id) }}" onsubmit="return confirm('Delete {{ p.name }}?')">
+          <button class="link danger">Delete</button>
+        </form>
+      </div></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">No products found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

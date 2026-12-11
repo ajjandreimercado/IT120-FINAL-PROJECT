@@ -1,0 +1,16 @@
+$ curl http://localhost:8000/health
+{"container":"090eaaba54e8","database":"connected","status":"ok"}
+
+
+$ docker exec inventory_db psql -U inventory -d inventory -c SELECT id, sku, name, quantity FROM products ORDER BY id;
+ id |   sku   |          name          | quantity 
+----+---------+------------------------+----------
+  1 | ACC-001 | Wireless Mouse         |       35
+  2 | ACC-002 | Mechanical Keyboard    |        4
+  3 | DSP-001 | 27" IPS Monitor        |       12
+  4 | ACC-003 | USB-C Hub 7-in-1       |        2
+  5 | STO-001 | 1TB NVMe SSD           |       20
+  6 | NET-001 | Cat6 Ethernet Cable 3m |       80
+(6 rows)
+
+

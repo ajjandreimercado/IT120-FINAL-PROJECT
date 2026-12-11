@@ -1,0 +1,18 @@
+$ docker images inventory-app
+IMAGE                  ID             DISK USAGE   CONTENT SIZE   EXTRA
+inventory-app:latest   b0798ab4674b        198MB         48.6MB   U    
+
+$ docker ps
+CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS                    PORTS                                         NAMES
+090eaaba54e8   inventory-app:latest   "gunicorn --bind 0.0…"   16 seconds ago   Up 9 seconds              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   inventory_web
+3185a0da5c71   postgres:16-alpine     "docker-entrypoint.s…"   18 seconds ago   Up 15 seconds (healthy)   5432/tcp                                      inventory_db
+
+$ docker compose ps
+NAME            IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+inventory_db    postgres:16-alpine     "docker-entrypoint.s…"   db        19 seconds ago   Up 16 seconds (healthy)   5432/tcp
+inventory_web   inventory-app:latest   "gunicorn --bind 0.0…"   web       17 seconds ago   Up 10 seconds             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+$ docker port inventory_web
+8000/tcp -> 0.0.0.0:8000
+8000/tcp -> [::]:8000
+

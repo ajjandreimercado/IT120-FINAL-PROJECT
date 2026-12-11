@@ -1,0 +1,17 @@
+# Create product via web form (POST /products/new)
+HTTP 302
+# Duplicate SKU is rejected
+flash error: SKU 'LAP-999' already exists  (row count for LAP-999 stays 1)
+# Stock out 2
+HTTP 302
+# Stock out 50 (should fail)
+Not enough stock for this transaction
+# Edit product name
+HTTP 302
+$ docker exec inventory_db psql -U inventory -d inventory -c SELECT p.sku, p.name, p.quantity, t.change, t.note FROM products p LEFT JOIN stock_transactions t ON t.product_id=p.id WHERE p.sku='LAP-999';
+   sku   |          name          | quantity | change | note 
+---------+------------------------+----------+--------+------
+ LAP-999 | Docker Test Laptop Pro |        1 |     -2 | sold
+(1 row)
+
+

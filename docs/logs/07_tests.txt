@@ -1,0 +1,12 @@
+$ docker compose exec web python -m unittest discover -s tests -v
+test_create_list_edit_delete (test_app.InventoryTests.test_create_list_edit_delete) ... ok
+test_duplicate_sku_rejected (test_app.InventoryTests.test_duplicate_sku_rejected) ... ok
+test_health (test_app.InventoryTests.test_health) ... ok
+test_invalid_input_rejected (test_app.InventoryTests.test_invalid_input_rejected) ... ok
+test_stock_in_out_and_no_negative (test_app.InventoryTests.test_stock_in_out_and_no_negative) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.147s
+
+OK
+

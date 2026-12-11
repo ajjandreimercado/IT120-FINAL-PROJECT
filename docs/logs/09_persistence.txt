@@ -1,0 +1,43 @@
+# Persistence test: remove containers (volume kept), recreate, data must still exist
+$ docker compose down
+ Container inventory_web Stopping 
+ Container inventory_web Stopped 
+ Container inventory_web Removing 
+ Container inventory_web Removed 
+ Container inventory_db Stopping 
+ Container inventory_db Stopped 
+ Container inventory_db Removing 
+ Container inventory_db Removed 
+ Network it120finalproject_default Removing 
+ Network it120finalproject_default Removed 
+
+$ docker ps -a --filter name=inventory
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     it120finalproject_pgdata
+
+$ docker compose up -d
+ Network it120finalproject_default Creating 
+ Network it120finalproject_default Creating 
+ Network it120finalproject_default Created 
+ Network it120finalproject_default Created 
+ Container inventory_db Creating 
+ Container inventory_db Created 
+ Container inventory_web Creating 
+ Container inventory_web Created 
+ Container inventory_db Starting 
+ Container inventory_db Started 
+ Container inventory_db Waiting 
+ Container inventory_db Healthy 
+ Container inventory_web Starting 
+ Container inventory_web Started 
+
+$ docker exec inventory_db psql -U inventory -d inventory -c SELECT sku, name, quantity FROM products WHERE sku='LAP-999';
+   sku   |          name          | quantity 
+---------+------------------------+----------
+ LAP-999 | Docker Test Laptop Pro |        1
+(1 row)
+
+
