@@ -4,12 +4,12 @@
 <h1>StockRoom</h1>
 <p class="sub">Containerization and Deployment of a Web-Based Inventory Management System Using Docker</p>
 <table class="members">
-<tr><th>Group Members</th><th>Role</th></tr>
-<tr><td>[Member 1 name]</td><td>[role]</td></tr>
-<tr><td>[Member 2 name]</td><td>[role]</td></tr>
-<tr><td>[Member 3 name]</td><td>[role]</td></tr>
+<tr><th>Group Members</th></tr>
+<tr><td>A.J. Jandrei N. Mercado</td></tr>
+<tr><td>Christian Angelo M. Gonzaga</td></tr>
+<tr><td>Jhared Miguel S. Paderna</td></tr>
 </table>
-<p>GitHub repository: [link]<br>Demonstration video: [YouTube link]<br>Submitted: December 2026</p>
+<p>GitHub repository: https://github.com/ajjandreimercado/IT120-FINAL-PROJECT<br>Demonstration video: [YouTube link]<br>Submitted: December 2026</p>
 </div>
 
 # 1. System Overview

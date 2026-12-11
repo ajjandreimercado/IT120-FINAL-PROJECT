@@ -1,5 +1,7 @@
 # StockRoom: Dockerized Inventory Management System
 
+**Group members:** A.J. Jandrei N. Mercado · Christian Angelo M. Gonzaga · Jhared Miguel S. Paderna
+
 IT 120 Final Project. A Flask web app with a PostgreSQL database, packaged and run with Docker and Docker Compose.
 
 **Features:** product records (create, view, search, edit, delete), stock-in / stock-out transactions with history, low-stock monitoring, inventory value summary, and a `/health` endpoint that confirms the app can reach the database.
