@@ -16,8 +16,8 @@ IT 120 Final Project. A Flask web app with a PostgreSQL database, packaged and r
 ## Run it
 
 ```bash
-git clone <this-repo-url>
-cd <repo-folder>
+git clone https://github.com/ajjandreimercado/IT120-FINAL-PROJECT.git
+cd IT120-FINAL-PROJECT
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 # open .env and set DB_PASSWORD and SECRET_KEY to your own values
 docker compose up --build -d
