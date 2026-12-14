@@ -4,9 +4,55 @@
 
 IT 120 Final Project. A Flask web app with a PostgreSQL database, packaged and run with Docker and Docker Compose.
 
+![StockRoom products page](docs/screenshots/app_overview.png)
+
 **Features:** product records (create, view, search, edit, delete), stock-in / stock-out transactions with history, low-stock monitoring, inventory value summary, and a `/health` endpoint that confirms the app can reach the database.
 
-**Design pattern:** the Repository Pattern ([app/repositories/product_repository.py](app/repositories/product_repository.py)).
+## How it fits together
+
+```mermaid
+flowchart LR
+    B["Web browser"] -- "localhost:8000" --> W
+    subgraph Compose["Docker Compose network"]
+        W["web container<br/>Flask + Gunicorn<br/>port 8000"] -- "hostname db:5432" --> D["db container<br/>PostgreSQL 16"]
+    end
+    D --- V[("pgdata volume<br/>database files")]
+    E[".env file<br/>passwords and secret key"] -.-> W
+    E -.-> D
+```
+
+The browser only talks to the web container. The database has no published port, so only the web container can reach it. Its data lives in the `pgdata` volume, so it survives when containers are removed.
+
+## Design pattern: Repository
+
+The routes never write SQL. They call a `ProductRepository`, and the app decides which storage sits behind it ([app/repositories/product_repository.py](app/repositories/product_repository.py)).
+
+```mermaid
+classDiagram
+    direction LR
+    class Routes["routes.py (controllers)"]
+    class ProductRepository {
+        <<abstract>>
+        list_all(search)
+        get(product_id)
+        add(data)
+        update(product_id, data)
+        delete(product_id)
+        adjust_stock(product_id, change, note)
+        list_transactions(limit)
+    }
+    class PostgresProductRepository {
+        used by the running app
+    }
+    class InMemoryProductRepository {
+        used by the tests
+    }
+    Routes --> ProductRepository : calls
+    ProductRepository <|-- PostgresProductRepository
+    ProductRepository <|-- InMemoryProductRepository
+```
+
+Because both versions follow the same interface, the same routes run against PostgreSQL in Docker and against plain Python lists in the tests.
 
 ## Prerequisites
 
