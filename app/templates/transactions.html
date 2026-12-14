@@ -2,20 +2,32 @@
 {% block title %}Transactions{% endblock %}
 {% block content %}
 <h1>Stock transactions</h1>
+
+{% set ins = transactions|selectattr('change', 'gt', 0)|map(attribute='change')|sum %}
+{% set outs = transactions|selectattr('change', 'lt', 0)|map(attribute='change')|sum %}
+<section class="stats stats-3" aria-label="Transaction summary">
+  <div><span>Transactions</span><strong>{{ transactions|length }}</strong></div>
+  <div><span>Units received</span><strong class="in">+{{ ins }}</strong></div>
+  <div><span>Units released</span><strong class="out">{{ outs }}</strong></div>
+</section>
+
+<div class="table-wrap">
 <table>
-  <thead><tr><th>Date</th><th>SKU</th><th>Product</th><th class="num">Change</th><th>Note</th></tr></thead>
+  <thead><tr><th>Date</th><th>SKU</th><th>Product</th><th>Direction</th><th class="num">Change</th><th>Note</th></tr></thead>
   <tbody>
   {% for t in transactions %}
     <tr>
-      <td>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-      <td class="mono">{{ t.sku }}</td>
-      <td>{{ t.name }}</td>
+      <td>{{ t.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+      <td class="sku">{{ t.sku }}</td>
+      <td class="name">{{ t.name }}</td>
+      <td><span class="dir {{ 'in' if t.change > 0 else 'out' }}">{{ 'Stock in' if t.change > 0 else 'Stock out' }}</span></td>
       <td class="num {{ 'in' if t.change > 0 else 'out' }}">{{ '%+d'|format(t.change) }}</td>
-      <td>{{ t.note }}</td>
+      <td>{{ t.note or '' }}</td>
     </tr>
   {% else %}
-    <tr><td colspan="5" class="empty">No transactions yet.</td></tr>
+    <tr><td colspan="6" class="empty">No transactions yet. Use Stock in / out on the <a href="{{ url_for('inventory.index') }}">Products</a> page to record one.</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

@@ -8,10 +8,10 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('inventory.index') }}">StockRoom <span>Inventory Management</span></a>
+    <a class="brand" href="{{ url_for('inventory.index') }}">StockRoom <span>Inventory management</span></a>
     <nav>
-      <a href="{{ url_for('inventory.index') }}">Products</a>
-      <a href="{{ url_for('inventory.transactions') }}">Transactions</a>
+      <a href="{{ url_for('inventory.index') }}"{% if request.endpoint == 'inventory.index' %} aria-current="page"{% endif %}>Products</a>
+      <a href="{{ url_for('inventory.transactions') }}"{% if request.endpoint == 'inventory.transactions' %} aria-current="page"{% endif %}>Transactions</a>
       <a href="{{ url_for('inventory.create') }}" class="btn">+ Add product</a>
     </nav>
   </header>

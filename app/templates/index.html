@@ -1,33 +1,59 @@
 {% extends "base.html" %}
 {% block title %}Products{% endblock %}
 {% block content %}
-<section class="stats">
+<h1>Products</h1>
+
+<section class="stats" aria-label="Inventory summary">
   <div><span>Products</span><strong>{{ stats.count }}</strong></div>
-  <div><span>Units in stock</span><strong>{{ stats.units }}</strong></div>
+  <div><span>Units in stock</span><strong>{{ "{:,}".format(stats.units) }}</strong></div>
   <div class="{{ 'warn' if stats.low }}"><span>Low stock</span><strong>{{ stats.low }}</strong></div>
   <div><span>Inventory value</span><strong>₱{{ "{:,.2f}".format(stats.value) }}</strong></div>
 </section>
+
+{% set restock = [] %}
+{% for p in products if p.quantity <= p.reorder_level %}{% set _ = restock.append(p) %}{% endfor %}
+{% if restock %}
+<section class="restock" aria-labelledby="restock-title">
+  <h2 id="restock-title">Needs restock</h2>
+  <ul>
+  {% for p in restock|sort(attribute='quantity') %}
+    <li>
+      <span class="name">{{ p.name }}</span>
+      <span class="sku">{{ p.sku }}</span>
+      <span class="left">{% if p.quantity == 0 %}Out of stock{% else %}{{ p.quantity }} left{% endif %}, reorder at {{ p.reorder_level }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
 
 <form class="search" method="get">
   <label for="q" class="sr-only">Search</label>
   <input id="q" name="q" value="{{ search }}" placeholder="Search name, SKU or category">
   <button>Search</button>
-  {% if search %}<a href="{{ url_for('inventory.index') }}">Clear</a>{% endif %}
+  {% if search %}<a href="{{ url_for('inventory.index') }}">Clear search</a>{% endif %}
 </form>
 
+<div class="table-wrap">
 <table>
   <thead>
-    <tr><th>SKU</th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Qty</th><th>Status</th><th>Stock in / out</th><th></th></tr>
+    <tr><th>SKU</th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">In stock</th><th>Status</th><th>Stock in / out</th><th><span class="sr-only">Actions</span></th></tr>
   </thead>
   <tbody>
   {% for p in products %}
     {% set low = p.quantity <= p.reorder_level %}
-    <tr>
-      <td class="mono">{{ p.sku }}</td>
-      <td>{{ p.name }}</td>
+    {% set full = [p.reorder_level, 1]|max * 3 %}
+    <tr class="{{ 'is-low' if low }}">
+      <td class="sku">{{ p.sku }}</td>
+      <td class="name">{{ p.name }}</td>
       <td>{{ p.category }}</td>
       <td class="num">₱{{ "{:,.2f}".format(p.price) }}</td>
-      <td class="num">{{ p.quantity }}</td>
+      <td>
+        <div class="level" title="{{ p.quantity }} in stock, reorder at {{ p.reorder_level }}">
+          <strong>{{ p.quantity }}</strong>
+          <span class="meter" aria-hidden="true"><i style="width:{{ [p.quantity / full * 100, 100]|min }}%"></i><b></b></span>
+        </div>
+      </td>
       <td><span class="badge {{ 'low' if low else 'ok' }}">{{ 'Low (≤ %d)'|format(p.reorder_level) if low else 'OK' }}</span></td>
       <td>
         <form class="stock" method="post" action="{{ url_for('inventory.stock', pid=p.id) }}">
@@ -45,8 +71,10 @@
       </div></td>
     </tr>
   {% else %}
-    <tr><td colspan="8" class="empty">No products found.</td></tr>
+    <tr><td colspan="8" class="empty">{% if search %}No products match “{{ search }}”.{% else %}No products yet. <a href="{{ url_for('inventory.create') }}">Add your first product</a>.{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
+<p class="legend">Bar shows stock on hand; the tick marks the reorder level.</p>
 {% endblock %}
