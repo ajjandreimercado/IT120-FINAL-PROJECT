@@ -101,7 +101,7 @@ tests/test_app.py          tests using the in-memory repository
 Dockerfile                 builds the web app image
 compose.yaml               web + db services, port mapping, volume, env vars
 .env.example               template for secrets (.env is git-ignored)
-docs/                      PDF documentation, screenshots, command logs, demo script
+docs/                      PDF documentation, screenshots, command logs
 ```
 
 ## Docker setup at a glance
@@ -142,6 +142,5 @@ flask --app wsgi run
 
 ## Documentation
 
-- [docs/IT120_Final_Project_Documentation.pdf](docs/IT120_Final_Project_Documentation.pdf): full documentation
+- [docs/StockRoom_Documentation.pdf](docs/StockRoom_Documentation.pdf): full documentation
 - [docs/screenshots/](docs/screenshots/): evidence screenshots
-- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): step-by-step script for the demonstration video
